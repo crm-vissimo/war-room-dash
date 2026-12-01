@@ -190,11 +190,11 @@ dash.loader('meta_diario', {
 
 dash.calc('kpis', {
   title: 'Indicadores comerciais',
-  description: 'Receita (produto + frete), pedidos last click, ticket, garrafas, PMV, frete por garrafa (soma do item_shipping_amount de todos os itens ÷ garrafas, sem o fator de boleto/PIX, como o PMV) e CM2 % do período e do ano anterior.',
+  description: 'Receita (produto + frete), pedidos last click, ticket, garrafas, PMV, frete por garrafa (soma do item_shipping_amount de todos os itens ÷ garrafas, sem o fator de boleto/PIX, como o PMV), CM2 em R$ e CM2 % do período e do ano anterior.',
   inputs: ['vendas', 'vendas_yoy', 'pedidos_canal', 'pedidos_canal_yoy'],
   fn: (vendas, vendas_yoy, pedidos_canal, pedidos_canal_yoy) => {
     if (!vendas.length) return [];
-    const agg = (rows) => { let rec = 0, frete = 0, freteRaw = 0, cm2 = 0, garrafas = 0, recG = 0; rows.forEach((r) => { rec += r.rec; frete += r.frete; freteRaw += r.frete_raw != null ? r.frete_raw : r.frete; cm2 += r.cm2; if (+r.is_bottle === 1) { garrafas += r.qtd; recG += r.rec_raw != null ? r.rec_raw : r.rec; } }); const tot = rec + frete; return { tot, cm2pct: tot ? cm2 / tot : null, garrafas, pmv: garrafas ? recG / garrafas : null, frete_gf: garrafas ? freteRaw / garrafas : null }; };
+    const agg = (rows) => { let rec = 0, frete = 0, freteRaw = 0, cm2 = 0, garrafas = 0, recG = 0; rows.forEach((r) => { rec += r.rec; frete += r.frete; freteRaw += r.frete_raw != null ? r.frete_raw : r.frete; cm2 += r.cm2; if (+r.is_bottle === 1) { garrafas += r.qtd; recG += r.rec_raw != null ? r.rec_raw : r.rec; } }); const tot = rec + frete; return { tot, cm2, cm2pct: tot ? cm2 / tot : null, garrafas, pmv: garrafas ? recG / garrafas : null, frete_gf: garrafas ? freteRaw / garrafas : null }; };
     const a = agg(vendas), b = agg(vendas_yoy);
     /* sem a fonte de last click, pedidos e ticket ficam "—" em vez de zero */
     const ped = pedidos_canal.length ? pedidos_canal.reduce((s, r) => s + r.n, 0) : null, pedY = pedidos_canal_yoy.length ? pedidos_canal_yoy.reduce((s, r) => s + r.n, 0) : null;
@@ -208,7 +208,7 @@ dash.calc('kpis', {
       garrafas: a.garrafas, garrafas_yoy: b.garrafas, var_garrafas: ch(a.garrafas, b.garrafas),
       pmv: a.pmv, pmv_yoy: b.pmv, var_pmv: ch(a.pmv, b.pmv),
       frete_gf: a.frete_gf, frete_gf_yoy: b.frete_gf, var_frete_gf: ch(a.frete_gf, b.frete_gf),
-      cm2_pct: a.cm2pct, cm2_pct_yoy: b.cm2pct, var_cm2_pp: a.cm2pct != null && b.cm2pct != null ? a.cm2pct - b.cm2pct : null,
+      cm2_valor: a.cm2, cm2_pct: a.cm2pct, cm2_pct_yoy: b.cm2pct, var_cm2_pp: a.cm2pct != null && b.cm2pct != null ? a.cm2pct - b.cm2pct : null,
     }];
   },
 });
@@ -404,22 +404,22 @@ dash.calc('fb_resumo', {
    e estoque do kit. */
 const lcBase = (pedidos_lc, lc_agg, canal) => {
   const camp = {}, ad = {}, adKit = {}, kitInfo = {};
-  const kk = (a, kit) => { const o = adKit[a] || (adKit[a] = {}); return o[kit] || (o[kit] = { kits: 0, receita: 0, rec_sf: 0, garrafas: 0 }); };
-  const addKit = (a, r, qtd, rec, recSf) => { const o = kk(a, r.kit); o.kits += qtd / r.kit_garrafas; o.receita += rec; o.rec_sf += recSf; o.garrafas += qtd; kitInfo[r.kit] = { kit_nome: r.kit_nome, kit_garrafas: r.kit_garrafas, estoque_kits: r.estoque_kits }; };
+  const kk = (a, kit) => { const o = adKit[a] || (adKit[a] = {}); return o[kit] || (o[kit] = { kits: 0, receita: 0, rec_sf: 0, garrafas: 0, cm2: 0 }); };
+  const addKit = (a, r, qtd, rec, recSf, cm2) => { const o = kk(a, r.kit); o.kits += qtd / r.kit_garrafas; o.receita += rec; o.rec_sf += recSf; o.garrafas += qtd; o.cm2 += cm2 || 0; kitInfo[r.kit] = { kit_nome: r.kit_nome, kit_garrafas: r.kit_garrafas, estoque_kits: r.estoque_kits }; };
   if (pedidos_lc.length) {
     const C = {}, A = {};
-    const acc = (M, k, r) => { const o = M[k] || (M[k] = { receita: 0, p: new Set(), n: new Set() }); o.receita += r.rec + r.frete; o.p.add(r.pedido); if (r.is_first_order === 1) o.n.add(r.pedido); };
+    const acc = (M, k, r) => { const o = M[k] || (M[k] = { receita: 0, cm2: 0, p: new Set(), n: new Set() }); o.receita += r.rec + r.frete; o.cm2 += r.cm2 || 0; o.p.add(r.pedido); if (r.is_first_order === 1) o.n.add(r.pedido); };
     pedidos_lc.filter((r) => r.canal === canal).forEach((r) => {
       acc(C, r.campanha || '(sem utm_campaign)', r); acc(A, r.anuncio || '', r);
-      if (r.kit && r.is_bottle === 1 && r.kit_garrafas) addKit(r.anuncio || '', r, r.qtd, r.rec + r.frete, r.rec_raw != null ? r.rec_raw : r.rec);
+      if (r.kit && r.is_bottle === 1 && r.kit_garrafas) addKit(r.anuncio || '', r, r.qtd, r.rec + r.frete, r.rec_raw != null ? r.rec_raw : r.rec, r.cm2);
     });
-    const fim = (M, out) => Object.keys(M).forEach((k) => { out[k] = { receita: M[k].receita, pedidos: M[k].p.size, novos: M[k].n.size }; });
+    const fim = (M, out) => Object.keys(M).forEach((k) => { out[k] = { receita: M[k].receita, cm2: M[k].cm2, pedidos: M[k].p.size, novos: M[k].n.size }; });
     fim(C, camp); fim(A, ad);
   } else {
     lc_agg.filter((r) => r.canal === canal).forEach((r) => {
-      if (r.tipo === 'camp') camp[r.chave || '(sem utm_campaign)'] = { receita: r.rec + r.frete, pedidos: r.pedidos, novos: r.novos };
-      else if (r.tipo === 'ad') ad[r.chave || ''] = { receita: r.rec + r.frete, pedidos: r.pedidos, novos: r.novos };
-      else if (r.tipo === 'kit' && r.kit && r.kit_garrafas) addKit(r.chave || '', r, r.qtd, r.rec + r.frete, r.rec_raw);
+      if (r.tipo === 'camp') camp[r.chave || '(sem utm_campaign)'] = { receita: r.rec + r.frete, cm2: r.cm2 || 0, pedidos: r.pedidos, novos: r.novos };
+      else if (r.tipo === 'ad') ad[r.chave || ''] = { receita: r.rec + r.frete, cm2: r.cm2 || 0, pedidos: r.pedidos, novos: r.novos };
+      else if (r.tipo === 'kit' && r.kit && r.kit_garrafas) addKit(r.chave || '', r, r.qtd, r.rec + r.frete, r.rec_raw, r.cm2);
     });
   }
   return { camp, ad, adKit, kitInfo };
@@ -429,10 +429,10 @@ const fbBase = (pedidos_lc, lc_agg) => lcBase(pedidos_lc, lc_agg, 'Facebook');
 const fbKits = (base, filtro) => {
   const K = {};
   Object.keys(base.adKit).filter(filtro).forEach((a) => Object.keys(base.adKit[a]).forEach((kit) => {
-    const s = base.adKit[a][kit], o = K[kit] || (K[kit] = { kit, kit_nome: base.kitInfo[kit].kit_nome, kits: 0, receita: 0, rec_sf: 0, garrafas: 0 });
-    o.kits += s.kits; o.receita += s.receita; o.rec_sf += s.rec_sf; o.garrafas += s.garrafas;
+    const s = base.adKit[a][kit], o = K[kit] || (K[kit] = { kit, kit_nome: base.kitInfo[kit].kit_nome, kits: 0, receita: 0, rec_sf: 0, garrafas: 0, cm2: 0 });
+    o.kits += s.kits; o.receita += s.receita; o.rec_sf += s.rec_sf; o.garrafas += s.garrafas; o.cm2 += s.cm2;
   }));
-  return Object.values(K).sort((a, b) => b.receita - a.receita).slice(0, 5).map((o) => ({ kit: o.kit, kit_nome: o.kit_nome, kits: o.kits, pmv: o.garrafas ? o.rec_sf / o.garrafas : null, receita: o.receita }));
+  return Object.values(K).sort((a, b) => b.receita - a.receita).slice(0, 5).map((o) => ({ kit: o.kit, kit_nome: o.kit_nome, kits: o.kits, pmv: o.garrafas ? o.rec_sf / o.garrafas : null, receita: o.receita, cm2_pct: o.receita ? o.cm2 / o.receita : null }));
 };
 
 dash.calc('fb_top_cac', {
@@ -446,6 +446,32 @@ dash.calc('fb_top_cac', {
     const totG = Object.values(A).reduce((s, g) => s + g, 0), totN = Object.values(N).reduce((s, n) => s + n, 0);
     const ref = totN ? totG / totN : null;
     return Object.keys(A).map((k) => { const n = N[k] || 0; return { anuncio: k, gasto: A[k], novos: n, cac: n ? A[k] / n : null, cac_ref: ref }; }).filter((r) => r.novos > 0).sort((a, b) => b.novos - a.novos || a.cac - b.cac).slice(0, 5).map((r) => Object.assign(r, { tipo: /^VID/i.test(r.anuncio) ? 'Vídeo' : /^EST/i.test(r.anuncio) ? 'Estático' : /^CAT/i.test(r.anuncio) ? 'Catálogo' : 'Outro', influ: /influ/i.test(r.anuncio) }));
+  },
+});
+
+dash.calc('fb_ativacoes', {
+  title: 'Ativações do Facebook no período',
+  description: 'Novos clientes (pedidos pagos com is_first_order = 1) com último clique em qualquer anúncio do Facebook no período e CAC = gasto dos anúncios de e-commerce (sem Clube e Installs) ÷ esses novos clientes.',
+  inputs: ['meta_ads', 'pedidos_lc', 'lc_agg'],
+  fn: (meta_ads, pedidos_lc, lc_agg) => {
+    if (!pedidos_lc.length && !lc_agg.length) return [];
+    const g = meta_ads.filter((r) => !/clube|install/i.test(r.campanha || '')).reduce((s, r) => s + r.gasto, 0);
+    const base = fbBase(pedidos_lc, lc_agg);
+    const n = Object.values(base.ad).reduce((s, o) => s + o.novos, 0);
+    return [{ novos: n, gasto: g, cac: n && g ? g / n : null }];
+  },
+});
+
+/* CM2 % de um canal de último clique: período contra a média do mês até ontem (Hoje e Ontem) e contra o ano anterior (mês e personalizado) */
+dash.calc('cm2_canais', {
+  title: 'CM2 % por canal de último clique',
+  description: 'CM2 ÷ receita (produto + frete) dos pedidos com último clique em Facebook, Email e WhatsApp: no período (Hoje com boleto condition), no mês até ontem e nas mesmas datas do ano anterior (pedidos pagos); variação em pontos percentuais.',
+  inputs: ['cm2_canal', 'cm2_canal_mes', 'cm2_canal_yoy'],
+  fn: (cm2_canal, cm2_canal_mes, cm2_canal_yoy) => {
+    if (!cm2_canal.length) return [];
+    const pct = (rows, c) => { const a = rows.filter((r) => r.canal === c); const rec = a.reduce((s, r) => s + r.rec + r.frete, 0), cm = a.reduce((s, r) => s + r.cm2, 0); return { rec, cm, pct: rec ? cm / rec : null }; };
+    const pp = (a, b) => (a != null && b != null ? a - b : null);
+    return ['Facebook', 'Email', 'WhatsApp'].map((c) => { const p = pct(cm2_canal, c), m = pct(cm2_canal_mes, c), y = pct(cm2_canal_yoy, c); return { canal: c, cm2_valor: p.cm, receita: p.rec, cm2_pct: p.pct, cm2_mes: m.pct, cm2_yoy: y.pct, var_mes_pp: pp(p.pct, m.pct), var_yoy_pp: pp(p.pct, y.pct) }; });
   },
 });
 
@@ -538,7 +564,7 @@ dash.calc('criativos_estoque', {
       const vend = top && vendDia[top] ? vendDia[top] : null;
       const cob = i && i.estoque_kits != null && vend ? i.estoque_kits / vend : null;
       const alerta = !i ? null : i.estoque_kits != null && i.estoque_kits <= 0 ? 'Esgotado' : cob == null ? null : cob <= 3 ? 'Crítico' : cob < 7 ? 'Atenção' : 'OK';
-      return { anuncio: ad, tipo: /^VID/i.test(ad) ? 'Vídeo' : /^EST/i.test(ad) ? 'Estático' : /^CAT/i.test(ad) ? 'Catálogo' : 'Outro', influ: /influ/i.test(ad), gasto: A[ad], receita: rec, roas: A[ad] ? rec / A[ad] : null, roas_ref: ref, pedidos: o ? o.pedidos : 0, kit: top || null, kit_nome: i ? i.kit_nome : o ? 'Só avulsos' : 'Sem pedidos LC', kits_vendidos: vend, estoque_kits: i ? i.estoque_kits : null, cobertura_dias: cob, alerta };
+      return { anuncio: ad, tipo: /^VID/i.test(ad) ? 'Vídeo' : /^EST/i.test(ad) ? 'Estático' : /^CAT/i.test(ad) ? 'Catálogo' : 'Outro', influ: /influ/i.test(ad), gasto: A[ad], receita: rec, roas: A[ad] ? rec / A[ad] : null, roas_ref: ref, cm2_pct: o && rec ? o.cm2 / rec : null, pedidos: o ? o.pedidos : 0, kit: top || null, kit_nome: i ? i.kit_nome : o ? 'Só avulsos' : 'Sem pedidos LC', kits_vendidos: vend, estoque_kits: i ? i.estoque_kits : null, cobertura_dias: cob, alerta };
     });
   },
 });
@@ -550,7 +576,7 @@ dash.calc('camp_email', {
   fn: (pedidos_lc, email_lista, lc_agg) => {
     const ID = new Map(email_lista.map((c) => [String(c.nome).toLowerCase(), c.id]));
     const C = lcBase(pedidos_lc, lc_agg, 'Email').camp;
-    return Object.keys(C).map((k) => ({ campanha: k, campaign_id: ID.get(k.toLowerCase()) || null, pedidos: C[k].pedidos, receita: C[k].receita })).sort((a, b) => b.receita - a.receita).slice(0, 5);
+    return Object.keys(C).map((k) => ({ campanha: k, campaign_id: ID.get(k.toLowerCase()) || null, pedidos: C[k].pedidos, receita: C[k].receita, cm2_pct: C[k].receita ? C[k].cm2 / C[k].receita : null })).sort((a, b) => b.receita - a.receita).slice(0, 5);
   },
 });
 dash.calc('camp_whats', {
@@ -560,7 +586,7 @@ dash.calc('camp_whats', {
   fn: (pedidos_lc, whats_insider, lc_agg) => {
     const E = new Map(whats_insider.map((c) => [String(c.campanha).toLowerCase(), c.entregues]));
     const C = lcBase(pedidos_lc, lc_agg, 'WhatsApp').camp;
-    return Object.keys(C).map((k) => { const ent = E.get(k.toLowerCase()); const inv = ent ? ent * 0.3991 : null; return { campanha: k, entregues: ent == null ? null : ent, pedidos: C[k].pedidos, receita: C[k].receita, roas: inv ? C[k].receita / inv : null }; }).sort((a, b) => b.receita - a.receita).slice(0, 5);
+    return Object.keys(C).map((k) => { const ent = E.get(k.toLowerCase()); const inv = ent ? ent * 0.3991 : null; return { campanha: k, entregues: ent == null ? null : ent, pedidos: C[k].pedidos, receita: C[k].receita, roas: inv ? C[k].receita / inv : null, cm2_pct: C[k].receita ? C[k].cm2 / C[k].receita : null }; }).sort((a, b) => b.receita - a.receita).slice(0, 5);
   },
 });
 
@@ -574,7 +600,7 @@ dash.calc('camp_email_full', {
       const st = S.get(String(r.campaign_id));
       const ent = st ? (st.entregues != null ? st.entregues : st.enviados) : null, or = st ? st.open_rate : null;
       const ab = st && st.aberturas != null ? st.aberturas : ent != null && or != null ? ent * or : null;
-      return { campanha: r.campanha, entregues: ent, open_rate: or, pedidos: r.pedidos, ctor: ab ? r.pedidos / ab : null, receita: r.receita };
+      return { campanha: r.campanha, entregues: ent, open_rate: or, pedidos: r.pedidos, ctor: ab ? r.pedidos / ab : null, receita: r.receita, cm2_pct: r.cm2_pct };
     });
   },
 });
@@ -656,7 +682,7 @@ dash.calc('google_canais', {
 /* Top kits do Google: kits_google já vem somado por grupo (shopping = campanha com Pmax ou Shopping no nome;
    outras = as demais campanhas do Google) e kit. */
 const topKitsGoogle = (kits_google, grupo) => kits_google.filter((r) => r.grupo === grupo && r.kit_garrafas)
-  .map((r) => ({ kit: r.kit, kit_nome: r.kit_nome, kits: r.garrafas / r.kit_garrafas, pmv: r.garrafas ? r.rec_raw / r.garrafas : null, receita: r.rec + r.frete }))
+  .map((r) => ({ kit: r.kit, kit_nome: r.kit_nome, kits: r.garrafas / r.kit_garrafas, pmv: r.garrafas ? r.rec_raw / r.garrafas : null, receita: r.rec + r.frete, cm2_pct: r.rec + r.frete ? (r.cm2 || 0) / (r.rec + r.frete) : null }))
   .sort((a, b) => b.receita - a.receita).slice(0, 5);
 dash.calc('kits_gshop', {
   title: 'Top 5 kits em Google Shopping',
@@ -886,10 +912,10 @@ dash.calc('fb_campanhas', {
     const base = fbBase(pedidos_lc, lc_agg).camp, C = {};
     /* junta as linhas que caem no mesmo conjunto (o nome e o id dele), sem diferenciar maiúsculas */
     Object.keys(base).forEach((k) => {
-      const nome = nomeDe(k), n = nk(nome) || nome, o = C[n] || (C[n] = { campanha: NOME[n] || nome, receita: 0, pedidos: 0, novos: 0 });
-      o.receita += base[k].receita; o.pedidos += base[k].pedidos; o.novos += base[k].novos;
+      const nome = nomeDe(k), n = nk(nome) || nome, o = C[n] || (C[n] = { campanha: NOME[n] || nome, receita: 0, cm2: 0, pedidos: 0, novos: 0 });
+      o.receita += base[k].receita; o.cm2 += base[k].cm2 || 0; o.pedidos += base[k].pedidos; o.novos += base[k].novos;
     });
-    return Object.values(C).map((o) => { const g = gasto(o.campanha) || null; return { campanha: o.campanha, canal: 'Facebook', gasto: g, receita: o.receita, roas: g ? o.receita / g : null, pedidos: o.pedidos, novos: o.novos }; }).sort((a, b) => b.receita - a.receita).slice(0, 10);
+    return Object.values(C).map((o) => { const g = gasto(o.campanha) || null; return { campanha: o.campanha, canal: 'Facebook', gasto: g, receita: o.receita, roas: g ? o.receita / g : null, cm2_pct: o.receita ? o.cm2 / o.receita : null, pedidos: o.pedidos, novos: o.novos }; }).sort((a, b) => b.receita - a.receita).slice(0, 10);
   },
 });
 

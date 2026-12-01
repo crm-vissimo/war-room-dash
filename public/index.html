@@ -56,6 +56,8 @@
 .wr .sec-h { display: grid; gap: 4px; }
 .wr .tiles { display: flex; flex-wrap: wrap; gap: 12px; }
 .wr .tiles > .tile { flex: 1 1 9.5rem; min-width: min-content; }
+.wr .card > .tiles.mini-tiles { margin: 0 0 12px; }
+.wr .mini-tiles .tile .v { font-size: clamp(20px, 2vw, 24px); }
 .wr .stack { display: grid; gap: 12px; }
 .wr .card > .tiles .tile { background: var(--ev-cream); box-shadow: none; }
 .wr .tile { background: #fff; border-radius: 18px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; box-shadow: 0 1px 0 var(--ev-line); }
@@ -311,7 +313,7 @@ td .tp.vid { background: var(--ev-orange); }
       <div class="tile"><span class="lb">Garrafas vendidas</span><span class="v" data-draw="kv" data-source="kpis" data-row="0" data-field="garrafas" data-fmt="int">—</span><span class="s c-nohoje"><span data-draw="kv" data-source="kpis" data-row="0" data-field="var_garrafas" data-fmt="delta">—</span> YoY</span></div>
       <div class="tile"><span class="lb">PMV (por garrafa)</span><span class="v" data-draw="kv" data-source="kpis" data-row="0" data-field="pmv" data-fmt="brl2">—</span><span class="s c-nohoje"><span data-draw="kv" data-source="kpis" data-row="0" data-field="var_pmv" data-fmt="delta">—</span> YoY</span></div>
       <div class="tile"><span class="lb">Frete por garrafa</span><span class="v" data-draw="kv" data-source="kpis" data-row="0" data-field="frete_gf" data-fmt="brl2">—</span><span class="s c-nohoje"><span data-draw="kv" data-source="kpis" data-row="0" data-field="var_frete_gf" data-fmt="delta">—</span> YoY</span><span class="s c-hoje">receita de frete ÷ garrafas</span></div>
-      <div class="tile"><span class="lb">CM2 %</span><span class="v" data-draw="kv" data-source="kpis" data-row="0" data-field="cm2_pct" data-fmt="cm2" data-accent="cm2">—</span><span class="s">meta <span data-draw="kv" data-source="cm2_meta" data-row="0" data-field="cm2_meta" data-fmt="pct">—</span><span class="c-nohoje"> · <span data-draw="kv" data-source="kpis" data-row="0" data-field="var_cm2_pp" data-fmt="pp">—</span> YoY</span></span></div>
+      <div class="tile"><span class="lb">CM2 %</span><span class="v" data-draw="kv" data-source="kpis" data-row="0" data-field="cm2_pct" data-fmt="cm2" data-accent="cm2">—</span><span class="s"><span data-draw="kv" data-source="kpis" data-row="0" data-field="cm2_valor" data-fmt="brl">—</span> · meta <span data-draw="kv" data-source="cm2_meta" data-row="0" data-field="cm2_meta" data-fmt="pct">—</span><span class="c-nohoje"> · <span data-draw="kv" data-source="kpis" data-row="0" data-field="var_cm2_pp" data-fmt="pp">—</span> YoY</span></span></div>
       <div class="tile c-nohoje"><span class="lb">Investimento (Growth + Outros)</span><span class="v" data-draw="kv" data-source="invest_resumo" data-row="0" data-field="invest" data-fmt="brl">—</span><span class="s">plano <span data-draw="kv" data-source="invest_resumo" data-row="0" data-field="invest_plan" data-fmt="brl">—</span> · <span data-draw="kv" data-source="invest_resumo" data-row="0" data-field="var_invest_yoy" data-fmt="delta">—</span> YoY</span></div>
       <div class="tile c-nohoje"><span class="lb">Atingimento do investimento</span><span class="v" data-draw="kv" data-source="invest_resumo" data-row="0" data-field="ating_invest" data-fmt="atginv" data-accent="atginv">—</span><span class="s">investimento ÷ plano</span></div>
       <div class="tile c-nohoje"><span class="lb">ROAS last click</span><span class="v" data-draw="kv" data-source="invest_resumo" data-row="0" data-field="roas" data-fmt="x" data-accent="x">—</span><span class="s">meta <span data-draw="kv" data-source="invest_resumo" data-row="0" data-field="roas_plan" data-fmt="x">—</span> · <span data-draw="kv" data-source="invest_resumo" data-row="0" data-field="var_roas_yoy" data-fmt="delta">—</span> YoY</span></div>
@@ -461,6 +463,7 @@ td .tp.vid { background: var(--ev-orange); }
       <div class="tile"><span class="lb">CTR no link</span><span class="v" data-draw="kv" data-source="fb_resumo" data-row="0" data-field="ctr" data-fmt="pct2">—</span><span class="s c-dia">vs média do mês <span data-draw="kv" data-source="fb_resumo" data-row="0" data-field="var_ctr" data-fmt="delta">—</span></span><span class="s c-mtd"><span data-draw="kv" data-source="fb_resumo" data-row="0" data-field="var_ctr_yoy" data-fmt="delta">—</span> YoY · cliques no link ÷ impressões</span></div>
       <div class="tile"><span class="lb">CPC no link</span><span class="v" data-draw="kv" data-source="fb_resumo" data-row="0" data-field="cpc" data-fmt="brl2">—</span><span class="s c-dia">vs média do mês <span data-draw="kv" data-source="fb_resumo" data-row="0" data-field="var_cpc" data-fmt="deltainv">—</span></span><span class="s c-mtd"><span data-draw="kv" data-source="fb_resumo" data-row="0" data-field="var_cpc_yoy" data-fmt="deltainv">—</span> YoY · gasto ÷ cliques no link</span></div>
       <div class="tile"><span class="lb">CPM</span><span class="v" data-draw="kv" data-source="fb_resumo" data-row="0" data-field="cpm" data-fmt="brl2">—</span><span class="s c-dia">vs média do mês <span data-draw="kv" data-source="fb_resumo" data-row="0" data-field="var_cpm" data-fmt="deltainv">—</span></span><span class="s c-mtd"><span data-draw="kv" data-source="fb_resumo" data-row="0" data-field="var_cpm_yoy" data-fmt="deltainv">—</span> YoY · gasto ÷ mil impressões</span></div>
+      <div class="tile"><span class="lb">CM2 % Facebook</span><span class="v" data-draw="kv" data-source="cm2_canais" data-where="canal=Facebook" data-field="cm2_pct" data-fmt="cm2" data-accent="cm2">—</span><span class="s c-dia">vs média do mês <span data-draw="kv" data-source="cm2_canais" data-where="canal=Facebook" data-field="var_mes_pp" data-fmt="pp">—</span></span><span class="s c-mtd"><span data-draw="kv" data-source="cm2_canais" data-where="canal=Facebook" data-field="var_yoy_pp" data-fmt="pp">—</span> YoY</span></div>
     </div>
 
     <div class="c-mtd card" id="meta-cpm">
@@ -473,7 +476,7 @@ td .tp.vid { background: var(--ev-orange); }
       <h3>Melhores campanhas do Facebook · receita last click</h3>
       <p class="cap">Campanhas (utm_campaign) com mais receita nos pedidos pagos com último clique no Facebook, com o gasto da mesma campanha no Meta Ads.</p>
       <div class="tw"><table class="nm-full" data-source="fb_campanhas" data-row-key="campanha">
-        <thead><tr><th tabindex="0" data-field="campanha">Campanha<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="gasto" data-fmt="brl">Gasto</th><th tabindex="0" data-field="receita" data-fmt="brl" aria-sort="descending">Receita LC</th><th tabindex="0" data-field="roas" data-fmt="x">ROAS LC</th><th tabindex="0" data-field="pedidos" data-fmt="int">Pedidos</th><th tabindex="0" data-field="novos" data-fmt="int">Novos clientes</th></tr></thead>
+        <thead><tr><th tabindex="0" data-field="campanha">Campanha<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="gasto" data-fmt="brl">Gasto</th><th tabindex="0" data-field="receita" data-fmt="brl" aria-sort="descending">Receita LC</th><th tabindex="0" data-field="roas" data-fmt="x">ROAS LC</th><th tabindex="0" data-field="cm2_pct" data-fmt="cm2">CM2 %</th><th tabindex="0" data-field="pedidos" data-fmt="int">Pedidos</th><th tabindex="0" data-field="novos" data-fmt="int">Novos clientes</th></tr></thead>
         <tbody data-draw="tbl"></tbody></table></div>
     </div>
 
@@ -481,7 +484,7 @@ td .tp.vid { background: var(--ev-orange); }
       <h3>Principais criativos × estoque do kit</h3>
       <p class="cap">Os anúncios com mais gasto no período: receita e pedidos last click do anúncio, o kit que ele mais vende e quantos dias o estoque desse kit aguenta no ritmo de venda do kit no período.</p>
       <div class="tw"><table data-source="criativos_estoque" data-row-key="anuncio" data-limit="5" data-limit-max="15">
-        <thead><tr><th tabindex="0" data-field="anuncio" data-fmt="ad">Anúncio<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="tipo" data-fmt="tipo">Tipo</th><th tabindex="0" data-field="gasto" data-fmt="brl">Gasto</th><th tabindex="0" data-field="receita" aria-sort="descending" data-fmt="brl">Receita LC</th><th tabindex="0" data-field="roas" data-fmt="x">ROAS LC</th><th tabindex="0" data-field="pedidos" data-fmt="int">Pedidos</th><th tabindex="0" data-field="kit_nome" data-fmt="txt">Kit mais vendido</th><th tabindex="0" data-field="estoque_kits" data-fmt="int">Estoque do kit</th><th tabindex="0" data-field="cobertura_dias" data-fmt="dias">Cobertura</th><th tabindex="0" data-field="alerta" data-fmt="alerta">Status</th></tr></thead>
+        <thead><tr><th tabindex="0" data-field="anuncio" data-fmt="ad">Anúncio<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="tipo" data-fmt="tipo">Tipo</th><th tabindex="0" data-field="gasto" data-fmt="brl">Gasto</th><th tabindex="0" data-field="receita" aria-sort="descending" data-fmt="brl">Receita LC</th><th tabindex="0" data-field="roas" data-fmt="x">ROAS LC</th><th tabindex="0" data-field="cm2_pct" data-fmt="cm2">CM2 %</th><th tabindex="0" data-field="pedidos" data-fmt="int">Pedidos</th><th tabindex="0" data-field="kit_nome" data-fmt="txt">Kit mais vendido</th><th tabindex="0" data-field="estoque_kits" data-fmt="int">Estoque do kit</th><th tabindex="0" data-field="cobertura_dias" data-fmt="dias">Cobertura</th><th tabindex="0" data-field="alerta" data-fmt="alerta">Status</th></tr></thead>
         <tbody data-draw="tbl"></tbody></table></div>
       <button type="button" class="more" aria-expanded="false"><span class="m-closed">Ver até o top 15 ▾</span><span class="m-open" hidden>Mostrar só o top 5 ▴</span></button>
     </div>
@@ -491,14 +494,14 @@ td .tp.vid { background: var(--ev-orange); }
         <h3>Top kits do catálogo</h3>
         <p class="cap">Kits vendidos em pedidos com último clique em anúncios de catálogo (nome começa com CAT).</p>
         <div class="tw"><table data-source="fb_kits_cat" data-row-key="kit">
-          <thead><tr><th tabindex="0" data-field="kit_nome">Kit<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="kit">SKU</th><th tabindex="0" data-field="kits" data-fmt="int">Kits</th><th tabindex="0" data-field="pmv" data-fmt="brl2">PMV</th><th tabindex="0" data-field="receita" aria-sort="descending" data-fmt="brl">Receita</th></tr></thead>
+          <thead><tr><th tabindex="0" data-field="kit_nome">Kit<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="kit">SKU</th><th tabindex="0" data-field="kits" data-fmt="int">Kits</th><th tabindex="0" data-field="pmv" data-fmt="brl2">PMV</th><th tabindex="0" data-field="receita" aria-sort="descending" data-fmt="brl">Receita</th><th tabindex="0" data-field="cm2_pct" data-fmt="cm2">CM2 %</th></tr></thead>
           <tbody data-draw="tbl"></tbody></table></div>
       </div>
       <div class="card" id="kits-outros">
         <h3>Top kits dos outros anúncios</h3>
         <p class="cap">Kits vendidos em pedidos com último clique nos demais anúncios do Facebook (vídeo, estático, influência).</p>
         <div class="tw"><table data-source="fb_kits_outros" data-row-key="kit">
-          <thead><tr><th tabindex="0" data-field="kit_nome">Kit<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="kit">SKU</th><th tabindex="0" data-field="kits" data-fmt="int">Kits</th><th tabindex="0" data-field="pmv" data-fmt="brl2">PMV</th><th tabindex="0" data-field="receita" aria-sort="descending" data-fmt="brl">Receita</th></tr></thead>
+          <thead><tr><th tabindex="0" data-field="kit_nome">Kit<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="kit">SKU</th><th tabindex="0" data-field="kits" data-fmt="int">Kits</th><th tabindex="0" data-field="pmv" data-fmt="brl2">PMV</th><th tabindex="0" data-field="receita" aria-sort="descending" data-fmt="brl">Receita</th><th tabindex="0" data-field="cm2_pct" data-fmt="cm2">CM2 %</th></tr></thead>
           <tbody data-draw="tbl"></tbody></table></div>
       </div>
     </div>
@@ -506,6 +509,10 @@ td .tp.vid { background: var(--ev-orange); }
       <div class="card" id="top-cac">
         <h3>Top 5 anúncios com mais ativações</h3>
         <p class="cap">Novos clientes = pedidos pagos de primeira compra (is_first_order = 1) com último clique no anúncio (utm_content). CAC = gasto do anúncio ÷ novos clientes.</p>
+        <div class="tiles mini-tiles">
+          <div class="tile"><span class="lb">Ativações no período</span><span class="v" data-draw="kv" data-source="fb_ativacoes" data-row="0" data-field="novos" data-fmt="int">—</span><span class="s">novos clientes com último clique no Facebook</span></div>
+          <div class="tile"><span class="lb">CAC do período</span><span class="v" data-draw="kv" data-source="fb_ativacoes" data-row="0" data-field="cac" data-fmt="brl2">—</span><span class="s">gasto <span data-draw="kv" data-source="fb_ativacoes" data-row="0" data-field="gasto" data-fmt="brl">—</span> ÷ ativações</span></div>
+        </div>
         <div class="tw"><table data-source="fb_top_cac" data-row-key="anuncio">
           <thead><tr><th tabindex="0" data-field="anuncio" data-fmt="ad">Anúncio<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="tipo" data-fmt="tipo">Tipo</th><th tabindex="0" data-field="gasto" data-fmt="brl">Gasto</th><th tabindex="0" data-field="novos" aria-sort="descending" data-fmt="int">Novos clientes</th><th tabindex="0" data-field="cac" data-fmt="brl2cac">CAC</th></tr></thead>
           <tbody data-draw="tbl"></tbody></table></div>
@@ -533,14 +540,14 @@ td .tp.vid { background: var(--ev-orange); }
         <h3>Top 5 kits mais vendidos em Google Shopping</h3>
         <p class="cap">Kits vendidos em pedidos com último clique no Google em campanhas com "Pmax" ou "Shopping" no nome (e pedidos do canal Shopping sem utm_campaign).</p>
         <div class="tw"><table data-source="kits_gshop" data-row-key="kit">
-          <thead><tr><th tabindex="0" data-field="kit_nome">Kit<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="kit">SKU</th><th tabindex="0" data-field="kits" data-fmt="int">Kits</th><th tabindex="0" data-field="pmv" data-fmt="brl2">PMV</th><th tabindex="0" data-field="receita" aria-sort="descending" data-fmt="brl">Receita</th></tr></thead>
+          <thead><tr><th tabindex="0" data-field="kit_nome">Kit<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="kit">SKU</th><th tabindex="0" data-field="kits" data-fmt="int">Kits</th><th tabindex="0" data-field="pmv" data-fmt="brl2">PMV</th><th tabindex="0" data-field="receita" aria-sort="descending" data-fmt="brl">Receita</th><th tabindex="0" data-field="cm2_pct" data-fmt="cm2">CM2 %</th></tr></thead>
           <tbody data-draw="tbl"></tbody></table></div>
       </div>
       <div class="card" id="kits-goutras">
         <h3>Top 5 kits mais vendidos em Google (outras campanhas)</h3>
         <p class="cap">Kits vendidos em pedidos com último clique nas demais campanhas do Google (SEM Branded, SEM Non-branded, Demand Gen): todas sem "Pmax" ou "Shopping" no nome.</p>
         <div class="tw"><table data-source="kits_goutras" data-row-key="kit">
-          <thead><tr><th tabindex="0" data-field="kit_nome">Kit<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="kit">SKU</th><th tabindex="0" data-field="kits" data-fmt="int">Kits</th><th tabindex="0" data-field="pmv" data-fmt="brl2">PMV</th><th tabindex="0" data-field="receita" aria-sort="descending" data-fmt="brl">Receita</th></tr></thead>
+          <thead><tr><th tabindex="0" data-field="kit_nome">Kit<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="kit">SKU</th><th tabindex="0" data-field="kits" data-fmt="int">Kits</th><th tabindex="0" data-field="pmv" data-fmt="brl2">PMV</th><th tabindex="0" data-field="receita" aria-sort="descending" data-fmt="brl">Receita</th><th tabindex="0" data-field="cm2_pct" data-fmt="cm2">CM2 %</th></tr></thead>
           <tbody data-draw="tbl"></tbody></table></div>
       </div>
     </div>
@@ -559,6 +566,7 @@ td .tp.vid { background: var(--ev-orange); }
           <div class="tile"><span class="lb">Entregues</span><span class="v" data-draw="kv" data-source="email_resumo" data-row="0" data-field="entregues" data-fmt="int">—</span><span class="s c-dia">vs média diária do mês <span data-draw="kv" data-source="email_resumo" data-row="0" data-field="var_entregues" data-fmt="delta">—</span></span><span class="s c-mtd">entrega <span data-draw="kv" data-source="email_resumo" data-row="0" data-field="taxa_entrega" data-fmt="pct">—</span></span></div>
           <div class="tile"><span class="lb">Abertura</span><span class="v" data-draw="kv" data-source="email_resumo" data-row="0" data-field="taxa_abertura" data-fmt="pct">—</span><span class="s c-dia">vs média do mês <span data-draw="kv" data-source="email_resumo" data-row="0" data-field="var_abertura" data-fmt="pp">—</span></span><span class="s c-mtd">CTR <span data-draw="kv" data-source="email_resumo" data-row="0" data-field="ctr" data-fmt="pct2">—</span></span></div>
           <div class="tile"><span class="lb">CTOR</span><span class="v" data-draw="kv" data-source="email_resumo" data-row="0" data-field="ctor" data-fmt="pct2">—</span><span class="s">pedidos LC ÷ emails abertos</span></div>
+          <div class="tile"><span class="lb">CM2 %</span><span class="v" data-draw="kv" data-source="cm2_canais" data-where="canal=Email" data-field="cm2_pct" data-fmt="cm2" data-accent="cm2">—</span><span class="s c-dia">vs média do mês <span data-draw="kv" data-source="cm2_canais" data-where="canal=Email" data-field="var_mes_pp" data-fmt="pp">—</span></span><span class="s c-mtd"><span data-draw="kv" data-source="cm2_canais" data-where="canal=Email" data-field="var_yoy_pp" data-fmt="pp">—</span> YoY</span></div>
         </div>
       </div>
       <div class="card" id="whatsapp">
@@ -570,6 +578,7 @@ td .tp.vid { background: var(--ev-orange); }
           <div class="tile"><span class="lb">Investimento</span><span class="v" data-draw="kv" data-source="whats_resumo" data-row="0" data-field="investimento" data-fmt="brl">—</span><span class="s">entregues × R$ 0,3991 · disparos + réguas</span></div>
           <div class="tile c-dia"><span class="lb">ROAS LC</span><span class="v" data-draw="kv" data-source="whats_roas_dia" data-row="0" data-field="roas" data-fmt="x" data-accent="x">—</span><span class="s">receita LC ÷ investimento</span></div>
           <div class="tile c-mtd"><span class="lb">ROAS LC</span><span class="v" data-draw="kv" data-source="whats_roas_mtd" data-row="0" data-field="roas" data-fmt="x" data-accent="x">—</span><span class="s">receita LC ÷ investimento</span></div>
+          <div class="tile"><span class="lb">CM2 %</span><span class="v" data-draw="kv" data-source="cm2_canais" data-where="canal=WhatsApp" data-field="cm2_pct" data-fmt="cm2" data-accent="cm2">—</span><span class="s c-dia">vs média do mês <span data-draw="kv" data-source="cm2_canais" data-where="canal=WhatsApp" data-field="var_mes_pp" data-fmt="pp">—</span></span><span class="s c-mtd"><span data-draw="kv" data-source="cm2_canais" data-where="canal=WhatsApp" data-field="var_yoy_pp" data-fmt="pp">—</span> YoY</span></div>
         </div>
       </div>
     </div>
@@ -580,7 +589,7 @@ td .tp.vid { background: var(--ev-orange); }
         <h3>Top 5 campanhas de email · receita last click</h3>
         <p class="cap">Pedidos pagos cujo último clique foi um email (utm_campaign = nome da campanha no Insider). Entregues e open rate do Insider; CTOR = pedidos ÷ emails abertos. Em Hoje, os disparos feitos hoje aparecem destacados.</p>
         <div class="tw"><table data-source="camp_email_full" data-row-key="campanha" data-today-col="campanha">
-          <thead><tr><th tabindex="0" data-field="campanha">Campanha de email<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="entregues" data-fmt="int">Entregues</th><th tabindex="0" data-field="open_rate" data-fmt="pct">Open rate</th><th tabindex="0" data-field="pedidos" data-fmt="int">Pedidos</th><th tabindex="0" data-field="ctor" data-fmt="pct2">CTOR</th><th tabindex="0" data-field="receita" aria-sort="descending" data-fmt="brl">Receita LC</th></tr></thead>
+          <thead><tr><th tabindex="0" data-field="campanha">Campanha de email<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="entregues" data-fmt="int">Entregues</th><th tabindex="0" data-field="open_rate" data-fmt="pct">Open rate</th><th tabindex="0" data-field="pedidos" data-fmt="int">Pedidos</th><th tabindex="0" data-field="ctor" data-fmt="pct2">CTOR</th><th tabindex="0" data-field="receita" aria-sort="descending" data-fmt="brl">Receita LC</th><th tabindex="0" data-field="cm2_pct" data-fmt="cm2">CM2 %</th></tr></thead>
           <tbody data-draw="tbl"></tbody></table></div>
       </div>
       <div class="card" id="camp-whats">
@@ -588,7 +597,7 @@ td .tp.vid { background: var(--ev-orange); }
         <h3>Top 5 disparos de WhatsApp · receita last click</h3>
         <p class="cap">Pedidos pagos cujo último clique foi um WhatsApp (utm_campaign = nome do disparo). Entregues do Insider; ROAS = receita LC ÷ (entregues × R$ 0,3991). Em Hoje, os disparos feitos hoje aparecem destacados.</p>
         <div class="tw"><table data-source="camp_whats" data-row-key="campanha" data-today-col="campanha">
-          <thead><tr><th tabindex="0" data-field="campanha">Disparo de WhatsApp<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="entregues" data-fmt="int">Entregues</th><th tabindex="0" data-field="pedidos" data-fmt="int">Pedidos</th><th tabindex="0" data-field="receita" aria-sort="descending" data-fmt="brl">Receita LC</th><th tabindex="0" data-field="roas" data-fmt="xw">ROAS LC</th></tr></thead>
+          <thead><tr><th tabindex="0" data-field="campanha">Disparo de WhatsApp<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="entregues" data-fmt="int">Entregues</th><th tabindex="0" data-field="pedidos" data-fmt="int">Pedidos</th><th tabindex="0" data-field="receita" aria-sort="descending" data-fmt="brl">Receita LC</th><th tabindex="0" data-field="roas" data-fmt="xw">ROAS LC</th><th tabindex="0" data-field="cm2_pct" data-fmt="cm2">CM2 %</th></tr></thead>
           <tbody data-draw="tbl"></tbody></table></div>
       </div>
     </div>
@@ -599,7 +608,7 @@ td .tp.vid { background: var(--ev-orange); }
         <h3>Top kits do email</h3>
         <p class="cap">Kits vendidos em pedidos com último clique em Email.</p>
         <div class="tw"><table data-source="crm_kits_email" data-row-key="kit">
-          <thead><tr><th tabindex="0" data-field="kit_nome">Kit<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="kit">SKU</th><th tabindex="0" data-field="kits" data-fmt="int">Kits</th><th tabindex="0" data-field="pmv" data-fmt="brl2">PMV</th><th tabindex="0" data-field="receita" aria-sort="descending" data-fmt="brl">Receita</th></tr></thead>
+          <thead><tr><th tabindex="0" data-field="kit_nome">Kit<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="kit">SKU</th><th tabindex="0" data-field="kits" data-fmt="int">Kits</th><th tabindex="0" data-field="pmv" data-fmt="brl2">PMV</th><th tabindex="0" data-field="receita" aria-sort="descending" data-fmt="brl">Receita</th><th tabindex="0" data-field="cm2_pct" data-fmt="cm2">CM2 %</th></tr></thead>
           <tbody data-draw="tbl"></tbody></table></div>
       </div>
       <div class="card" id="kits-whats">
@@ -607,7 +616,7 @@ td .tp.vid { background: var(--ev-orange); }
         <h3>Top kits do WhatsApp</h3>
         <p class="cap">Kits vendidos em pedidos com último clique em WhatsApp.</p>
         <div class="tw"><table data-source="crm_kits_whats" data-row-key="kit">
-          <thead><tr><th tabindex="0" data-field="kit_nome">Kit<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="kit">SKU</th><th tabindex="0" data-field="kits" data-fmt="int">Kits</th><th tabindex="0" data-field="pmv" data-fmt="brl2">PMV</th><th tabindex="0" data-field="receita" aria-sort="descending" data-fmt="brl">Receita</th></tr></thead>
+          <thead><tr><th tabindex="0" data-field="kit_nome">Kit<span class="rz" aria-hidden="true"></span></th><th tabindex="0" data-field="kit">SKU</th><th tabindex="0" data-field="kits" data-fmt="int">Kits</th><th tabindex="0" data-field="pmv" data-fmt="brl2">PMV</th><th tabindex="0" data-field="receita" aria-sort="descending" data-fmt="brl">Receita</th><th tabindex="0" data-field="cm2_pct" data-fmt="cm2">CM2 %</th></tr></thead>
           <tbody data-draw="tbl"></tbody></table></div>
       </div>
     </div>
