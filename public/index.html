@@ -1191,7 +1191,8 @@ dash.draw('ch_share_canais', (el) => {
     li.append('b').text(WR.F.pct(r.share));
   });
 });
-/* Hoje: receita por hora em barras empilhadas pelos mesmos grupos e cores do share; o maior canal do dia fica na base */
+/* Hoje: receita por hora em barras empilhadas pelos mesmos grupos e cores do share (a legenda é a do share); o maior canal do dia fica na base.
+   Total da hora em cima da barra e valor dos 4 maiores canais do dia dentro dela; o resto no tooltip. */
 dash.draw('ch_canal_hora', (el) => {
   const d = dash.data('canal_hora');
   el.replaceChildren();
@@ -1212,13 +1213,25 @@ dash.draw('ch_canal_hora', (el) => {
   const every = Math.ceil(horas.length / Math.max(4, Math.floor((w - ml) / 30)));
   const gx = svg.append('g').attr('transform', `translate(0,${h - 24})`).call(d3.axisBottom(x).tickValues(horas.filter((_, i) => i % every === 0)).tickFormat((v) => v + 'h'));
   WR.styleAxis(gx);
+  /* rótulo curto: 10,5 mil / 850 */
+  const curto = (v) => (v >= 1e3 ? d3.format(',.1f')(v / 1e3).replace(/,/g, '_').replace('.', ',').replace(/_/g, '.') + ' mil' : d3.format('.0f')(v));
+  const principais = grupos.slice(0, 4);
+  /* o texto só fica se couber; senão o valor aparece no tooltip */
+  const rotulo = (txt, cx, cy, cor, peso, alt) => {
+    const t = svg.append('text').attr('x', cx).attr('y', cy).attr('text-anchor', 'middle').attr('dominant-baseline', 'central')
+      .attr('font-size', 10).attr('font-weight', peso).attr('fill', cor).attr('pointer-events', 'none').text(txt);
+    if (t.node().getComputedTextLength() > x.bandwidth() - 2 || (alt != null && alt < 13)) t.remove();
+  };
   horas.forEach((hr) => {
     let base = 0;
     grupos.forEach((g) => {
       const v = V[hr + '|' + g] || 0; if (!v) return;
-      svg.append('rect').attr('x', x(hr)).attr('width', x.bandwidth()).attr('y', y(base + v)).attr('height', Math.max(0, y(base) - y(base + v) - 1)).attr('fill', info[g].cor);
+      const y0 = y(base), y1 = y(base + v);
+      svg.append('rect').attr('x', x(hr)).attr('width', x.bandwidth()).attr('y', y1).attr('height', Math.max(0, y0 - y1 - 1)).attr('fill', info[g].cor);
+      if (principais.includes(g)) rotulo(curto(v), x(hr) + x.bandwidth() / 2, (y0 + y1) / 2, info[g].txt, 600, y0 - y1 - 1);
       base += v;
     });
+    if (base > 0) rotulo(curto(base), x(hr) + x.bandwidth() / 2, y(base) - 8, 'var(--ev-dark)', 700);
   });
   svg.append('g').selectAll('rect').data(horas).join('rect').attr('x', (hr) => x(hr)).attr('width', x.bandwidth()).attr('y', 0).attr('height', h - 24).attr('fill', 'transparent')
     .on('mousemove', (ev, hr) => {
@@ -1226,13 +1239,11 @@ dash.draw('ch_canal_hora', (el) => {
       const tot = totH(hr);
       tip.style('display', null).html('');
       tip.append('div').attr('class', 'd').text(hr + 'h às ' + hr + 'h59 · ' + WR.F.brl(tot));
-      grupos.map((g) => [g, V[hr + '|' + g] || 0]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6)
+      grupos.map((g) => [g, V[hr + '|' + g] || 0]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1])
         .forEach(([g, v]) => tip.append('div').text(g + ': ' + WR.F.brl(v) + ' (' + WR.F.pct0(tot ? v / tot : 0) + ')'));
       WR.placeTip(el, tip, mx * (el.clientWidth / w), my * (el.clientWidth / w));
     })
     .on('mouseleave', () => tip.style('display', 'none'));
-  const lg = d3.select(el).append('ul').attr('class', 'lg-canais');
-  grupos.forEach((g) => { const li = lg.append('li'); li.append('span').attr('class', 'sw').style('background', info[g].cor); li.append('span').text(g + ' '); li.append('b').text(WR.F.brl(totG[g])); });
 });
 /* Cupons: barra empilhada do share da receita por dono da regra */
 dash.draw('ch_cupons_dono', (el) => {
