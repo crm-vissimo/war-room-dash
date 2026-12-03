@@ -104,6 +104,7 @@
 .wr .fn-tab td:first-child { white-space: nowrap; font-weight: 600; }
 .wr .funil.fn-erro { background: var(--ev-cream); border-radius: 14px; padding: 14px 16px; font-size: 14px; color: var(--ev-wine); }
 .wr .fn-lado { display: grid; gap: 12px; min-width: 0; }
+.wr .canal-hora { margin-top: 18px; display: grid; gap: 8px; }
 .wr .fn-sub { font-family: var(--f-ret); font-weight: 700; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: var(--ev-wine); }
 .wr .fn-lado .chart { min-height: 0; display: grid; gap: 8px; }
 .wr .ps-row { display: grid; grid-template-columns: 4.5rem 1fr; align-items: center; gap: 10px; }
@@ -427,7 +428,7 @@ td .tp.vid { background: var(--ev-orange); }
       <button type="button" class="more c-mtd" aria-expanded="false" hidden><span class="m-closed">Ver até o top 15 ▾</span><span class="m-open" hidden>Mostrar só o top 5 ▴</span></button>
     </div>
 
-    <div class="card" id="funil">
+    <div class="card" id="funil" hidden>
       <h3>Conversão e funil · site e app (Tannat)</h3>
       <p class="cap">Sessões Evino sem bots na Tannat. Conversão = sessões com pedido ÷ sessões; cada etapa mostra o % das sessões e o % da etapa anterior. A etapa de checkout fica de fora: na Tannat ela não é contada por sessão. Os pedidos do funil são os que a Tannat registra na sessão; receita e ticket por plataforma vêm do Magento (pedidos pagos, plataforma do pedido).</p>
       <div class="funil-wrap">
@@ -447,6 +448,10 @@ td .tp.vid { background: var(--ev-orange); }
       <p class="cap c-dia">Receita last click de cada canal ÷ receita total do dia, pelos pedidos com último clique (pedido sem clique entra em Orgânico/Outros). Outros CRM = Web Push; Outros Growth = Bing, Demand Gen, TikTok, Display e Mailer.</p>
       <p class="cap c-mtd">Receita last click de cada canal ÷ receita total do período, da planilha de canais. Outros CRM = Web Push; Outros Growth = Bing, Demand Gen, TikTok, Display e Mailer.</p>
       <div class="chart share-canais" data-draw="ch_share_canais" data-source="share_canais"></div>
+      <div class="c-hoje canal-hora">
+        <p class="fn-sub">Receita por hora e canal · hoje</p>
+        <div class="chart" data-draw="ch_canal_hora" data-source="canal_hora"></div>
+      </div>
     </div>
   </section>
 
@@ -1185,6 +1190,60 @@ dash.draw('ch_share_canais', (el) => {
     li.append('span').text(r.canal + ' ');
     li.append('b').text(WR.F.pct(r.share));
   });
+});
+/* Hoje: receita por hora em barras empilhadas pelos mesmos grupos e cores do share (a legenda é a do share); o maior canal do dia fica na base.
+   Total da hora em cima da barra e valor dos 4 maiores canais do dia dentro dela; o resto no tooltip. */
+dash.draw('ch_canal_hora', (el) => {
+  const d = dash.data('canal_hora');
+  el.replaceChildren();
+  if (d.status !== 'ok' || !d.data.length) return;
+  const horas = [...new Set(d.data.map((r) => r.hora))].sort((a, b) => a - b);
+  const totG = {}; d.data.forEach((r) => { totG[r.canal] = (totG[r.canal] || 0) + r.receita; });
+  const grupos = [...new Set(d.data.map((r) => r.canal))].filter((g) => totG[g] > 0).sort((a, b) => totG[b] - totG[a]);
+  const info = {}; d.data.forEach((r) => { info[r.canal] = r; });
+  const V = {}; d.data.forEach((r) => { V[r.hora + '|' + r.canal] = r.receita; });
+  const totH = (h) => grupos.reduce((s, g) => s + (V[h + '|' + g] || 0), 0);
+  const { svg, tip, w, h } = WR.chartBox(el);
+  const max = d3.max(horas, totH) || 1;
+  const y = d3.scaleLinear([0, max * 1.08], [h - 24, 10]).nice();
+  const ml = WR.leftMargin(svg, y.ticks(4).map(WR.F.brl));
+  const x = d3.scaleBand(horas, [ml, w - 8]).padding(0.2);
+  const ga = svg.append('g').attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(WR.F.brl).tickSize(-(w - 8 - ml)));
+  WR.styleAxis(ga); ga.select('.domain').remove();
+  const every = Math.ceil(horas.length / Math.max(4, Math.floor((w - ml) / 30)));
+  const gx = svg.append('g').attr('transform', `translate(0,${h - 24})`).call(d3.axisBottom(x).tickValues(horas.filter((_, i) => i % every === 0)).tickFormat((v) => v + 'h'));
+  WR.styleAxis(gx);
+  /* rótulo curto: 10,5 mil / 850 */
+  const curto = (v) => (v >= 1e3 ? d3.format(',.1f')(v / 1e3).replace(/,/g, '_').replace('.', ',').replace(/_/g, '.') + ' mil' : d3.format('.0f')(v));
+  const principais = grupos.slice(0, 4);
+  /* o texto só fica se couber; senão o valor aparece no tooltip */
+  const rotulo = (txt, cx, cy, cor, peso, alt) => {
+    const t = svg.append('text').attr('x', cx).attr('y', cy).attr('text-anchor', 'middle').attr('dominant-baseline', 'central')
+      .attr('font-size', 10).attr('font-weight', peso).attr('fill', cor).attr('pointer-events', 'none').text(txt);
+    if (t.node().getComputedTextLength() > x.bandwidth() - 2 || (alt != null && alt < 13)) t.remove();
+  };
+  horas.forEach((hr) => {
+    let base = 0;
+    grupos.forEach((g) => {
+      const v = V[hr + '|' + g] || 0; if (!v) return;
+      const y0 = y(base), y1 = y(base + v);
+      svg.append('rect').attr('x', x(hr)).attr('width', x.bandwidth()).attr('y', y1).attr('height', Math.max(0, y0 - y1 - 1)).attr('fill', info[g].cor);
+      if (principais.includes(g)) rotulo(curto(v), x(hr) + x.bandwidth() / 2, (y0 + y1) / 2, info[g].txt, 600, y0 - y1 - 1);
+      base += v;
+    });
+    if (base > 0) rotulo(curto(base), x(hr) + x.bandwidth() / 2, y(base) - 8, 'var(--ev-dark)', 700);
+  });
+  svg.append('g').selectAll('rect').data(horas).join('rect').attr('x', (hr) => x(hr)).attr('width', x.bandwidth()).attr('y', 0).attr('height', h - 24).attr('fill', 'transparent')
+    .on('mousemove', (ev, hr) => {
+      const [mx, my] = d3.pointer(ev, svg.node());
+      const tot = totH(hr);
+      tip.style('display', null).html('');
+      tip.append('div').attr('class', 'd').text(hr + 'h às ' + hr + 'h59 · ' + WR.F.brl(tot));
+      grupos.map((g) => [g, V[hr + '|' + g] || 0]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1])
+        .forEach(([g, v]) => tip.append('div').text(g + ': ' + WR.F.brl(v) + ' (' + WR.F.pct0(tot ? v / tot : 0) + ')'));
+      WR.placeTip(el, tip, mx * (el.clientWidth / w), my * (el.clientWidth / w));
+    })
+    .on('mouseleave', () => tip.style('display', 'none'));
 });
 /* Cupons: barra empilhada do share da receita por dono da regra */
 dash.draw('ch_cupons_dono', (el) => {
