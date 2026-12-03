@@ -518,13 +518,33 @@ dash.calc('crm_kits_whats', {
 /* Share de receita por canal: em Hoje e Ontem pelos pedidos com último clique (ao vivo);
    no mês, da planilha de canais. Os 13 grupos da legenda de canais da Evino, sempre todos (com 0% quando não houver
    receita), cada um com sua cor fixa. */
+/* Os 13 grupos de canal da legenda da Evino: [grupo, cor, texto sobre a cor], na ordem da legenda */
+const CANAL_GR = [['Afiliados', '#4db6e5', '#270d0f'], ['AppPush', '#b23aa5', '#fff'], ['Criteo', '#b8d76b', '#270d0f'], ['Email', '#5b2ec4', '#fff'], ['Facebook', '#3d6fc8', '#fff'], ['Orgânico/Outros', '#bdbdbd', '#270d0f'], ['Outros CRM', '#ffd54a', '#270d0f'], ['Outros Growth', '#b23b3b', '#fff'], ['SEM_Branded', '#9a7cea', '#fff'], ['SEM_NonBranded', '#ee7a50', '#270d0f'], ['Shopping', '#6fd8d2', '#270d0f'], ['SMS', '#f8ab4e', '#270d0f'], ['WhatsApp', '#8fd0e6', '#270d0f']];
+const grupoCanal = (c) => (['Afiliados', 'AppPush', 'Criteo', 'Email', 'Facebook', 'SEM_Branded', 'SEM_NonBranded', 'Shopping', 'SMS', 'WhatsApp'].includes(c) ? c
+  : ['WebPush'].includes(c) ? 'Outros CRM' : ['Bing', 'DemandGen', 'Tiktok', 'TikTok', 'Display', 'Mailer'].includes(c) ? 'Outros Growth' : 'Orgânico/Outros');
+
+dash.calc('canal_hora', {
+  title: 'Receita por hora e canal (Hoje)',
+  description: 'Receita (produto + frete, boleto a 65% e PIX a 75%) dos pedidos de hoje pela hora do pedido, nos 13 grupos de canal de último clique do share (pedido sem clique entra em Orgânico/Outros). Uma linha por hora × grupo, da meia-noite até a hora do pedido mais recente.',
+  inputs: ['pedidos_lc'],
+  fn: (pedidos_lc) => {
+    const ok = pedidos_lc.filter((r) => r.hora != null);
+    if (!ok.length) return [];
+    const ate = Math.max(...ok.map((r) => r.hora));
+    const M = {}; ok.forEach((r) => { const k = r.hora + '|' + grupoCanal(r.canal); M[k] = (M[k] || 0) + r.rec + r.frete; });
+    const rows = [];
+    for (let h = 0; h <= ate; h++) CANAL_GR.forEach(([g, cor, txt], i) => rows.push({ hora: h, canal: g, ordem: i, receita: M[h + '|' + g] || 0, cor, txt }));
+    return rows;
+  },
+});
+
 dash.calc('share_canais', {
   title: 'Share de receita por canal',
   description: 'Receita last click ÷ receita total em 13 grupos: Afiliados, AppPush, Criteo, Email, Facebook, Orgânico/Outros (Outros e pedidos sem clique), Outros CRM (Web Push), Outros Growth (Bing, Demand Gen, TikTok, Display, Mailer), SEM_Branded, SEM_NonBranded, Shopping, SMS e WhatsApp. Em Hoje e Ontem, pelos pedidos com último clique; no mês, pela planilha de canais.',
   inputs: ['pedidos_lc', 'canais_todos'],
   fn: (pedidos_lc, canais_todos) => {
     /* [grupo, cor, texto sobre a cor] na ordem da legenda */
-    const GR = [['Afiliados', '#4db6e5', '#270d0f'], ['AppPush', '#b23aa5', '#fff'], ['Criteo', '#b8d76b', '#270d0f'], ['Email', '#5b2ec4', '#fff'], ['Facebook', '#3d6fc8', '#fff'], ['Orgânico/Outros', '#bdbdbd', '#270d0f'], ['Outros CRM', '#ffd54a', '#270d0f'], ['Outros Growth', '#b23b3b', '#fff'], ['SEM_Branded', '#9a7cea', '#fff'], ['SEM_NonBranded', '#ee7a50', '#270d0f'], ['Shopping', '#6fd8d2', '#270d0f'], ['SMS', '#f8ab4e', '#270d0f'], ['WhatsApp', '#8fd0e6', '#270d0f']];
+    const GR = CANAL_GR;
     const DIRETO = ['Afiliados', 'AppPush', 'Criteo', 'Email', 'Facebook', 'SEM_Branded', 'SEM_NonBranded', 'Shopping', 'SMS', 'WhatsApp'];
     const CRM = ['WebPush'], GROWTH = ['Bing', 'DemandGen', 'Tiktok', 'TikTok', 'Display', 'Mailer'];
     const grupo = (c) => (DIRETO.includes(c) ? c : CRM.includes(c) ? 'Outros CRM' : GROWTH.includes(c) ? 'Outros Growth' : 'Orgânico/Outros');

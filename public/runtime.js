@@ -25,8 +25,10 @@
     cm2_canal: ['ini', 'fim', 'pago_in'],
     cm2_canal_mes: ['mtd_ini', 'mtd_fim'],
     cm2_canal_yoy: ['ini_yoy', 'fim_yoy'],
-    tannat_funil: ['ini', 'fim'],
-    tannat_funil_mes: ['mtd_ini', 'mtd_fim'],
+    /* Tannat pausada até liberarem o acesso ao schema vissimo_bi: sem o parâmetro tannat_on as duas fontes ficam ociosas.
+       Para religar, tirar 'tannat_on' daqui e o hidden do card #funil no index.html. */
+    tannat_funil: ['ini', 'fim', 'tannat_on'],
+    tannat_funil_mes: ['mtd_ini', 'mtd_fim', 'tannat_on'],
     lc_agg: ['ini', 'fim', 'pago_in'],
     meta_diario_ly: [],
     canais_diario: [],
