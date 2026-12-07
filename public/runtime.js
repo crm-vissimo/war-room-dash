@@ -144,6 +144,17 @@
     draw(name, fn) { if (typeof fn === 'function') DRAW[name] = fn; else if (started) runDraw(name); },
     data,
     params() { return Object.assign({}, P); },
+    /* horário dos dados na tela: o mais antigo entre as fontes já carregadas do período atual
+       (é a hora em que o servidor consultou a origem; se veio do cache, é a hora do cache) */
+    stamp() {
+      let at = null, loading = false;
+      Object.keys(D).forEach((id) => {
+        const s = D[id];
+        if (s.status === 'loading') loading = true;
+        if (s.status === 'ok' && s.at && s.key === keyOf(id) && (!at || s.at < at)) at = s.at;
+      });
+      return { at, loading };
+    },
     setParams(obj) { P = Object.assign({}, P, obj); if (started) refetchChanged(false); },
     onData(cb) { LISTEN.push(cb); },
     setLink(id) { try { history.replaceState(null, '', '#' + id); } catch (e) { /* ignora */ } },
