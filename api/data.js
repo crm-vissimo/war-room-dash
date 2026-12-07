@@ -1,6 +1,9 @@
 /* GET /api/data?id=<fonte>&<parâmetros> → { rows, at } ou { error }.
    Valida cada parâmetro, chama a fonte certa (Redshift, Google Sheets ou Meta Ads)
-   e guarda o resultado em memória por alguns minutos para não repetir a consulta. */
+   e guarda o resultado por alguns minutos para não repetir a consulta:
+   - no cache da Vercel (CDN), compartilhado entre todo mundo: a resposta de uma pessoa serve as outras
+     sem rodar a função nem o Redshift. O login continua valendo, porque o middleware.js roda antes do cache;
+   - na memória da função, para quando o cache da Vercel ainda não tem a resposta. */
 const redshift = require('../lib/redshift-sources');
 const sheets = require('../lib/sheets-sources');
 const meta = require('../lib/meta-sources');
@@ -32,8 +35,10 @@ const RULES = {
   meta_preset: /^(today|yesterday|this_month)$/,
   email_id_1: /^[0-9]{1,12}$/, email_id_2: /^[0-9]{1,12}$/, email_id_3: /^[0-9]{1,12}$/, email_id_4: /^[0-9]{1,12}$/, email_id_5: /^[0-9]{1,12}$/,
 };
-/* dados do dia mudam ao longo do dia; os demais quase não mudam */
-const TTL = (p) => (p.fim && p.fim < new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10) ? 30 * 60e3 : 3 * 60e3);
+/* Hoje (ou sem data de fim): 5 min, o mesmo intervalo da atualização automática da tela.
+   Período já fechado (fim antes de hoje no horário de Brasília, como Ontem e o mês até ontem): 1 hora. */
+const fechado = (p) => !!p.fim && p.fim < new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+const TTL = (p) => (fechado(p) ? 60 * 60e3 : 5 * 60e3);
 const CACHE = new Map();
 
 module.exports = async (req, res) => {
@@ -50,11 +55,19 @@ module.exports = async (req, res) => {
   }
   const key = id + '|' + JSON.stringify(p);
   const hit = CACHE.get(key);
-  if (hit && Date.now() - hit.at < TTL(p)) { res.setHeader('X-Cache', 'HIT'); return res.end(JSON.stringify({ rows: hit.rows, at: new Date(hit.at).toISOString() })); }
+  if (hit && Date.now() - hit.at < TTL(p)) {
+    res.setHeader('X-Cache', 'HIT');
+    res.setHeader('Cache-Control', 'private, max-age=60');
+    res.setHeader('Vercel-CDN-Cache-Control', `max-age=${Math.max(1, Math.round((TTL(p) - (Date.now() - hit.at)) / 1e3))}, stale-while-revalidate=${fechado(p) ? 600 : 60}`);
+    return res.end(JSON.stringify({ rows: hit.rows, at: new Date(hit.at).toISOString() }));
+  }
   try {
     const rows = await SOURCES[id](p);
     CACHE.set(key, { rows, at: Date.now() });
+    /* navegador: 1 min; Vercel: o TTL acima, e depois disso entrega a versão anterior na hora enquanto busca a nova
+       (só respostas certas entram no cache: erro não passa por aqui) */
     res.setHeader('Cache-Control', 'private, max-age=60');
+    res.setHeader('Vercel-CDN-Cache-Control', `max-age=${TTL(p) / 1e3}, stale-while-revalidate=${fechado(p) ? 600 : 60}`);
     res.end(JSON.stringify({ rows, at: new Date().toISOString() }));
   } catch (e) {
     console.error('[' + id + ']', e);
