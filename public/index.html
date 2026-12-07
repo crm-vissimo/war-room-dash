@@ -35,6 +35,13 @@
 .wr .hero .eyebrow { padding-right: 76px; }
 .wr .hero .eyebrow { font-family: var(--f-ret); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 14px; color: var(--ev-cream); }
 .wr .hero .lead { font-size: 16px; color: #fff; max-width: 60rem; }
+/* selo com a hora dos dados: bolinha piscando em Hoje; parada nos períodos fechados */
+.wr .hero .aovivo { justify-self: start; display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.14); font-size: 13px; color: #fff; }
+.wr .hero .aovivo i { width: 9px; height: 9px; border-radius: 50%; background: #fff; flex: none; }
+.wr .hero .aovivo.on i { animation: wr-pisca 1.4s ease-in-out infinite; box-shadow: 0 0 0 0 rgba(255,255,255,.7); }
+.wr .hero .aovivo:not(.on) i { background: rgba(255,255,255,.55); }
+@keyframes wr-pisca { 0% { opacity: 1; box-shadow: 0 0 0 0 rgba(255,255,255,.7); } 70% { opacity: .35; box-shadow: 0 0 0 7px rgba(255,255,255,0); } 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255,255,255,0); } }
+@media (prefers-reduced-motion: reduce) { .wr .hero .aovivo.on i { animation: none; } }
 .wr .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; position: sticky; top: 0; z-index: 4; background: var(--ev-cream); padding: 10px 0; border-bottom: 2px solid var(--ev-line); }
 .wr .tabs { display: inline-flex; flex-wrap: wrap; gap: 8px; }
 .wr .tabs button { font-family: var(--f-ret); font-weight: 700; font-size: 15px; letter-spacing: .05em; text-transform: uppercase; border: 2px solid var(--ev-red); background: #fff; color: var(--ev-red); padding: 7px 20px; border-radius: 999px; cursor: pointer; }
@@ -282,6 +289,7 @@ td .tp.vid { background: var(--ev-orange); }
     <span class="eyebrow">( Comercial · Growth · CRM )</span>
     <h1>Evino e-commerce</h1>
     <p class="lead"><span data-draw="resumo">—</span></p>
+    <p class="aovivo" id="aovivo" role="status"><i aria-hidden="true"></i><span>Carregando…</span></p>
   </header>
 
   <div class="bar">
@@ -697,6 +705,14 @@ td .tp.vid { background: var(--ev-orange); }
     pMsg.textContent = erro;
     if (erro) return;
     const P = janela('pers', pIni.value, pFim.value); dash.setParams(P); linkPers(P);
+  });
+  /* selo do topo: "atualizado às HH:MM"; a bolinha pisca em Hoje e fica parada nos períodos fechados */
+  const selo = document.getElementById('aovivo');
+  const hhmm = (s) => new Date(s).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  dash.onData(() => {
+    const st = dash.stamp(), aoVivo = tipo(dash.params()) === 'hoje';
+    selo.classList.toggle('on', aoVivo);
+    selo.querySelector('span').textContent = st.at ? 'Atualizado às ' + hhmm(st.at) + (st.loading ? ' · atualizando…' : '') : 'Carregando…';
   });
   dash.onData(() => {
     const P = dash.params(), p = P.periodo || 'hoje', t = tipo(P);
