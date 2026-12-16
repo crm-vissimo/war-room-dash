@@ -18,7 +18,7 @@ lib/           acesso às fontes (Redshift, Google Sheets, Meta Ads, Insider One
 | Redshift | vendas, pedidos, kits, hora a hora, faixas, canal × SKU, último clique | `lib/redshift-sources.js` |
 | Google Sheets | Monitoramento de Canais (receita LC, metas, investimento) e Plano de Vendas do mês | `lib/sheets-sources.js` |
 | Meta Ads (Marketing API) | gasto, impressões, cliques e compras por anúncio; série diária | `lib/meta-sources.js` |
-| Insider One (APIs de relatório) | resumo de e-mail e WhatsApp, campanhas de e-mail (envios e abertura) | `lib/insider-sources.js` |
+| Insider One (APIs de relatório) | resumo de e-mail, WhatsApp e App Push, campanhas de e-mail (envios e abertura) | `lib/insider-sources.js` |
 
 ### Tabelas do Redshift
 
@@ -78,6 +78,7 @@ Só entra quem fizer login com uma conta Google Workspace dos domínios liberado
 - **Redshift:** um usuário de serviço só leitura, com acesso às cinco tabelas acima.
 - **Google Sheets:** uma conta de serviço do Google Cloud; cole o JSON inteiro em `GOOGLE_SERVICE_ACCOUNT_JSON` e compartilhe as planilhas com o `client_email` dela como leitor.
 - **Meta Ads:** token de usuário de sistema do Business Manager com permissão `ads_read` na conta 775254035944122.
+- **Insider One (App Push):** credencial OAuth 2.0 criada por um administrador no painel (**Settings → Inone Settings → Integration Settings → OAuth 2.0 Credentials**), só com o escopo `mob-get-app-push-reports`; cadastre em `INSIDER_OAUTH_CLIENT_ID` e `INSIDER_OAUTH_CLIENT_SECRET`. As funções da Vercel saem por IPs variáveis, então uma restrição de IP na credencial pode bloquear o dash. E-mail e WhatsApp continuam com a `INSIDER_API_KEY`.
 
 ## Rodar localmente
 

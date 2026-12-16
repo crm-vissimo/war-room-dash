@@ -42,6 +42,8 @@
     email_insider_mes: ['mtd_ini', 'mtd_fim'],
     whats_insider: ['ini', 'fim'],
     whats_insider_mes: ['mtd_ini', 'mtd_fim'],
+    push_insider: ['ini', 'fim'],
+    push_insider_mes: ['mtd_ini', 'mtd_fim'],
     email_lista: [],
     email_c1: ['email_id_1', 'ini_email'],
     email_c2: ['email_id_2', 'ini_email'],
@@ -54,6 +56,7 @@
   const REQUIRED = {
     fb_top_cac: ['meta_ads'],
     whats_resumo: ['whats_insider'],
+    push_resumo: ['push_insider'],
   };
 
   let P = {};

@@ -465,13 +465,13 @@ dash.calc('fb_ativacoes', {
 /* CM2 % de um canal de último clique: período contra a média do mês até ontem (Hoje e Ontem) e contra o ano anterior (mês e personalizado) */
 dash.calc('cm2_canais', {
   title: 'CM2 % por canal de último clique',
-  description: 'CM2 ÷ receita (produto + frete) dos pedidos com último clique em Facebook, Email e WhatsApp: no período (Hoje com boleto condition), no mês até ontem e nas mesmas datas do ano anterior (pedidos pagos); variação em pontos percentuais.',
+  description: 'CM2 ÷ receita (produto + frete) dos pedidos com último clique em Facebook, Email, WhatsApp e App Push: no período (Hoje com boleto condition), no mês até ontem e nas mesmas datas do ano anterior (pedidos pagos); variação em pontos percentuais.',
   inputs: ['cm2_canal', 'cm2_canal_mes', 'cm2_canal_yoy'],
   fn: (cm2_canal, cm2_canal_mes, cm2_canal_yoy) => {
     if (!cm2_canal.length) return [];
     const pct = (rows, c) => { const a = rows.filter((r) => r.canal === c); const rec = a.reduce((s, r) => s + r.rec + r.frete, 0), cm = a.reduce((s, r) => s + r.cm2, 0); return { rec, cm, pct: rec ? cm / rec : null }; };
     const pp = (a, b) => (a != null && b != null ? a - b : null);
-    return ['Facebook', 'Email', 'WhatsApp'].map((c) => { const p = pct(cm2_canal, c), m = pct(cm2_canal_mes, c), y = pct(cm2_canal_yoy, c); return { canal: c, cm2_valor: p.cm, receita: p.rec, cm2_pct: p.pct, cm2_mes: m.pct, cm2_yoy: y.pct, var_mes_pp: pp(p.pct, m.pct), var_yoy_pp: pp(p.pct, y.pct) }; });
+    return ['Facebook', 'Email', 'WhatsApp', 'AppPush'].map((c) => { const p = pct(cm2_canal, c), m = pct(cm2_canal_mes, c), y = pct(cm2_canal_yoy, c); return { canal: c, cm2_valor: p.cm, receita: p.rec, cm2_pct: p.pct, cm2_mes: m.pct, cm2_yoy: y.pct, var_mes_pp: pp(p.pct, m.pct), var_yoy_pp: pp(p.pct, y.pct) }; });
   },
 });
 
@@ -676,6 +676,21 @@ dash.calc('email_resumo', {
     const abertos = ab != null ? e.entregues * ab : null;
     const em = canais.find((r) => r.canal === 'Email'), ped = em ? em.pedidos : null;
     return [{ enviados: e.enviados, entregues: e.entregues, taxa_entrega: e.taxa_entrega == null ? null : e.taxa_entrega / 100, taxa_abertura: ab, ctr: e.ctr == null ? null : e.ctr / 100, entregues_media_dia: media, var_entregues: media ? e.entregues / media - 1 : null, abertura_mes: abm, var_abertura: ab != null && abm != null ? ab - abm : null, abertos, pedidos: ped, ctor: abertos && ped != null ? ped / abertos : null }];
+  },
+});
+
+dash.calc('push_resumo', {
+  title: 'App Push no período × mês (Insider)',
+  description: 'Entregues, entrega e abertura (aberturas ÷ entregues) dos pushes do Insider no período, sem os envios das jornadas do Architect; entregues contra a média diária do mês até ontem e abertura contra a abertura do mês, as duas em variação % (a abertura de push é baixa demais para comparar em pontos percentuais); CTOR = pedidos last click do App Push ÷ pushes abertos.',
+  inputs: ['push_insider', 'push_insider_mes', 'canais'],
+  fn: (push_insider, push_insider_mes, canais) => {
+    const e = push_insider[0], m = push_insider_mes[0];
+    if (!e) return [];
+    const nd = m ? Math.round((new Date(m.fim) - new Date(m.ini)) / 864e5) + 1 : null;
+    const media = m && nd ? m.entregues / nd : null;
+    const ab = e.entregues ? e.aberturas / e.entregues : null, abm = m && m.entregues ? m.aberturas / m.entregues : null;
+    const c = canais.find((r) => r.canal === 'App Push'), ped = c ? c.pedidos : null;
+    return [{ enviados: e.enviados, entregues: e.entregues, taxa_entrega: e.enviados ? e.entregues / e.enviados : null, aberturas: e.aberturas, taxa_abertura: ab, entregues_media_dia: media, var_entregues: media ? e.entregues / media - 1 : null, abertura_mes: abm, var_abertura: ab != null && abm ? ab / abm - 1 : null, pedidos: ped, ctor: e.aberturas && ped != null ? ped / e.aberturas : null }];
   },
 });
 

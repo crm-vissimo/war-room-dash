@@ -148,6 +148,7 @@
 .wr .pill-crm { font-family: var(--f-ret); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 1px 10px; border-radius: 999px; font-size: 12px; color: #fff; justify-self: start; }
 .wr .pill-crm.email { background: var(--ev-orange); }
 .wr .pill-crm.whats { background: var(--ev-good); }
+.wr .pill-crm.push { background: #b23aa5; }
 .wr .defs { display: grid; gap: 6px; font-size: 13px; color: #7a4a46; border-top: 2px solid var(--ev-line); padding-top: 14px; }
 .wr .sub-google { display: grid; gap: inherit; }
 .wr .sub-h { margin: 18px 0 -4px; font-family: var(--f-ret, inherit); font-size: 18px; letter-spacing: .05em; text-transform: uppercase; color: var(--ev-wine); border-top: 2px solid var(--ev-line); padding-top: 14px; }
@@ -569,7 +570,7 @@ td .tp.vid { background: var(--ev-orange); }
 
   <!-- ============ CRM ============ -->
   <section id="crm">
-    <div class="sec-h"><h2><span class="par">(</span> CRM · Email e WhatsApp <span class="par">)</span></h2><p class="cap">Receita last click e meta da planilha de canais (ao vivo em Hoje e Ontem); envios, abertura e cliques do Insider, comparados com a média do mês até ontem.</p></div>
+    <div class="sec-h"><h2><span class="par">(</span> CRM · Email, WhatsApp e App Push <span class="par">)</span></h2><p class="cap">Receita last click e meta da planilha de canais (ao vivo em Hoje e Ontem); envios, abertura e cliques do Insider, comparados com a média do mês até ontem. No App Push, os números do Insider não incluem os envios das jornadas.</p></div>
     <div class="stack">
       <div class="card" id="email">
         <span class="pill-crm email">Email</span>
@@ -592,6 +593,17 @@ td .tp.vid { background: var(--ev-orange); }
           <div class="tile c-dia"><span class="lb">ROAS LC</span><span class="v" data-draw="kv" data-source="whats_roas_dia" data-row="0" data-field="roas" data-fmt="x" data-accent="x">—</span><span class="s">receita LC ÷ investimento</span></div>
           <div class="tile c-mtd"><span class="lb">ROAS LC</span><span class="v" data-draw="kv" data-source="whats_roas_mtd" data-row="0" data-field="roas" data-fmt="x" data-accent="x">—</span><span class="s">receita LC ÷ investimento</span></div>
           <div class="tile"><span class="lb">CM2 %</span><span class="v" data-draw="kv" data-source="cm2_canais" data-where="canal=WhatsApp" data-field="cm2_pct" data-fmt="cm2" data-accent="cm2">—</span><span class="s c-dia">vs média do mês <span data-draw="kv" data-source="cm2_canais" data-where="canal=WhatsApp" data-field="var_mes_pp" data-fmt="pp">—</span></span><span class="s c-mtd"><span data-draw="kv" data-source="cm2_canais" data-where="canal=WhatsApp" data-field="var_yoy_pp" data-fmt="pp">—</span> YoY</span></div>
+        </div>
+      </div>
+      <div class="card" id="apppush">
+        <span class="pill-crm push">App Push</span>
+        <div class="tiles">
+          <div class="tile c-dia"><span class="lb">Receita LC</span><span class="v" data-draw="kv" data-source="canais_dia" data-where="canal=App Push" data-field="receita" data-fmt="brl">—</span><span class="s">plano <span data-draw="kv" data-source="canais_dia" data-where="canal=App Push" data-field="meta" data-fmt="brl">—</span><span class="c-ontem"> · ating. <span data-draw="kv" data-source="canais_dia" data-where="canal=App Push" data-field="ating" data-fmt="atg">—</span></span></span></div>
+          <div class="tile c-mtd"><span class="lb">Receita LC</span><span class="v" data-draw="kv" data-source="canais" data-where="canal=App Push" data-field="receita" data-fmt="brl">—</span><span class="s">plano <span data-draw="kv" data-source="canais" data-where="canal=App Push" data-field="meta" data-fmt="brl">—</span> · ating. <span data-draw="kv" data-source="canais" data-where="canal=App Push" data-field="ating" data-fmt="atg">—</span></span></div>
+          <div class="tile"><span class="lb">Entregues</span><span class="v" data-draw="kv" data-source="push_resumo" data-row="0" data-field="entregues" data-fmt="int">—</span><span class="s c-dia">vs média diária do mês <span data-draw="kv" data-source="push_resumo" data-row="0" data-field="var_entregues" data-fmt="delta">—</span></span><span class="s c-mtd">entrega <span data-draw="kv" data-source="push_resumo" data-row="0" data-field="taxa_entrega" data-fmt="pct">—</span></span></div>
+          <div class="tile"><span class="lb">Abertura</span><span class="v" data-draw="kv" data-source="push_resumo" data-row="0" data-field="taxa_abertura" data-fmt="pct2">—</span><span class="s c-dia">vs média do mês <span data-draw="kv" data-source="push_resumo" data-row="0" data-field="var_abertura" data-fmt="delta">—</span></span><span class="s c-mtd"><span data-draw="kv" data-source="push_resumo" data-row="0" data-field="aberturas" data-fmt="int">—</span> aberturas</span></div>
+          <div class="tile"><span class="lb">CTOR</span><span class="v" data-draw="kv" data-source="push_resumo" data-row="0" data-field="ctor" data-fmt="pct2">—</span><span class="s">pedidos LC ÷ pushes abertos</span></div>
+          <div class="tile"><span class="lb">CM2 %</span><span class="v" data-draw="kv" data-source="cm2_canais" data-where="canal=AppPush" data-field="cm2_pct" data-fmt="cm2" data-accent="cm2">—</span><span class="s c-dia">vs média do mês <span data-draw="kv" data-source="cm2_canais" data-where="canal=AppPush" data-field="var_mes_pp" data-fmt="pp">—</span></span><span class="s c-mtd"><span data-draw="kv" data-source="cm2_canais" data-where="canal=AppPush" data-field="var_yoy_pp" data-fmt="pp">—</span> YoY</span></div>
         </div>
       </div>
     </div>
